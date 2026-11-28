@@ -1,24 +1,24 @@
 from rest_framework import serializers
 
 from .models import (
+    Category,
     Product,
     ProductInfo,
-    Shop,
-    Category,
     ProductParameter,
+    Shop,
 )
 
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
-        fields = ('id', 'name')
+        fields = ("id", "name")
 
 
 class ShopSerializer(serializers.ModelSerializer):
     class Meta:
         model = Shop
-        fields = ('id', 'name')
+        fields = ("id", "name")
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -26,7 +26,7 @@ class ProductSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ('id', 'name', 'category')
+        fields = ("id", "name", "category")
 
 
 class ProductParameterSerializer(serializers.ModelSerializer):
@@ -34,7 +34,7 @@ class ProductParameterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductParameter
-        fields = ('parameter', 'value')
+        fields = ("parameter", "value")
 
 
 class ProductInfoSerializer(serializers.ModelSerializer):
@@ -45,14 +45,14 @@ class ProductInfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductInfo
         fields = (
-            'id',
-            'product',
-            'shop',
-            'external_id',
-            'model',
-            'name',
-            'quantity',
-            'price',
-            'price_rrc',
-            'parameters',
+            "id",
+            "product",
+            "shop",
+            "external_id",
+            "model",
+            "name",
+            "quantity",
+            "price",
+            "price_rrc",
+            "parameters",
         )

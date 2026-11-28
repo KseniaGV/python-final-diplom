@@ -3,16 +3,16 @@ from django.core.mail import send_mail
 from django.db import transaction
 
 from .models import (
-    User,
-    Shop,
     Category,
-    Product,
-    ProductInfo,
-    Parameter,
-    ProductParameter,
+    Contact,
     Order,
     OrderItem,
-    Contact,
+    Parameter,
+    Product,
+    ProductInfo,
+    ProductParameter,
+    Shop,
+    User,
 )
 
 admin.site.register(User)
@@ -32,9 +32,9 @@ class OrderItemInline(admin.TabularInline):
 
 
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ('id', 'user', 'status', 'dt', 'contact')
-    list_filter = ('status', 'dt')
-    search_fields = ('user__email',)
+    list_display = ("id", "user", "status", "dt", "contact")
+    list_filter = ("status", "dt")
+    search_fields = ("user__email",)
     inlines = [OrderItemInline]
 
     def save_model(self, request, obj, form, change):
@@ -48,14 +48,14 @@ class OrderAdmin(admin.ModelAdmin):
         if change and old_status != obj.status:
             transaction.on_commit(
                 lambda: send_mail(
-                    subject=f'Изменение статуса заказа №{obj.id}',
+                    subject=f"Изменение статуса заказа №{obj.id}",
                     message=(
-                        f'Статус вашего заказа №{obj.id} изменён.\n'
-                        f'Новый статус: {obj.get_status_display()}.'
+                        f"Статус вашего заказа №{obj.id} изменён.\n"
+                        f"Новый статус: {obj.get_status_display()}."
                     ),
                     from_email=None,
                     recipient_list=[obj.user.email],
-                    fail_silently=False
+                    fail_silently=False,
                 )
             )
 
