@@ -18,6 +18,8 @@ from backend.views import (
     OrderCreate,
     OrderView,
     OrderStatusUpdate,
+    PasswordResetRequest,
+    PasswordResetConfirm,
 )
 
 
@@ -39,4 +41,6 @@ urlpatterns = [
     path('orders/create/', OrderCreate.as_view()),
     path('orders/', OrderView.as_view()),
     path('orders/<int:order_id>/status/', OrderStatusUpdate.as_view(), name='order-status-update'),
+    path('user/password/reset/', PasswordResetRequest.as_view()),
+    path('user/password/reset/confirm/', PasswordResetConfirm.as_view()),
 ]

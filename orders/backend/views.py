@@ -6,6 +6,8 @@ from django.core.validators import URLValidator
 from django.http import JsonResponse
 from django.core.mail import send_mail
 from django.contrib.auth import authenticate
+from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.password_validation import validate_password
 from django.conf import settings
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny, IsAuthenticated, BasePermission
@@ -345,6 +347,122 @@ class UserLogin(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+class PasswordResetRequest(APIView):
+    """
+    Запрос на сброс пароля.
+    """
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        email = request.data.get('email')
+
+        if not email:
+            return Response(
+                {
+                    'Status': False,
+                    'Error': 'Необходимо указать email'
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        user = User.objects.filter(
+            email__iexact=email,
+            is_active=True
+        ).first()
+
+        if user:
+            token = default_token_generator.make_token(user)
+
+            send_mail(
+                subject='Сброс пароля',
+                message=(
+                    'Для сброса пароля используйте токен:\n'
+                    f'{token}\n\n'
+                    'Если вы не запрашивали сброс пароля, '
+                    'проигнорируйте это письмо.'
+                ),
+                from_email=None,
+                recipient_list=[user.email],
+                fail_silently=False
+            )
+
+        return Response(
+            {
+                'Status': True,
+                'Message': (
+                    'Если пользователь с таким email существует, '
+                    'инструкция по сбросу пароля отправлена.'
+                )
+            },
+            status=status.HTTP_200_OK
+        )
+
+
+class PasswordResetConfirm(APIView):
+    """
+    Подтверждение сброса пароля.
+    """
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        email = request.data.get('email')
+        token = request.data.get('token')
+        new_password = request.data.get('new_password')
+
+        if not email or not token or not new_password:
+            return Response(
+                {
+                    'Status': False,
+                    'Error': (
+                        'Необходимо указать email, токен '
+                        'и новый пароль'
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        user = User.objects.filter(
+            email__iexact=email,
+            is_active=True
+        ).first()
+
+        if user is None or not default_token_generator.check_token(
+            user,
+            token
+        ):
+            return Response(
+                {
+                    'Status': False,
+                    'Error': 'Неверный или недействительный токен'
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            validate_password(new_password, user=user)
+        except ValidationError as error:
+            return Response(
+                {
+                    'Status': False,
+                    'Error': list(error.messages)
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        user.set_password(new_password)
+        user.save(update_fields=['password'])
+
+        return Response(
+            {
+                'Status': True,
+                'Message': 'Пароль успешно изменён'
+            },
+            status=status.HTTP_200_OK
+        )
+
 class ProductList(APIView):
     """
     Получение списка товаров с поиском и фильтрацией
